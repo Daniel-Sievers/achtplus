@@ -1,0 +1,6 @@
+# Keep the prototype independent of optional lint packages.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - windows/**
