@@ -1,8 +1,8 @@
-# 8+1 – Version 0.1.0 | Interface-Prototyp
+# 8+1 – Version 0.2.1 | Individualisierbarer Interface-Prototyp
 
 Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 400 logische Pixel breit, zentriert auf schwarzen Außenflächen; auf schmalen Geräten passt sich die Breite an. Die Höhe ist flexibel, Inhalte scrollen vertikal.
 
-**Wichtig:** Quellcode, keine fertige APK oder EXE. In der Erstellungsumgebung war kein Flutter-/Dart-SDK vorhanden, daher konnten weder Compiler noch Widgettests ausgeführt werden. Die beiliegenden Tests sind vorbereitet, nicht als bestanden zu verstehen. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Alle Beispiele sind fiktiv und werden beim Neustart zurückgesetzt.
+**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Für 0.2.1 stehen Kompilierung und Testlauf noch aus. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
 
 ## Einrichtung auf Windows (einmalig)
 
@@ -11,10 +11,20 @@ Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 40
 3. Für den Windows-Build Visual Studio (nicht nur VS Code) mit dem Workload „Desktopentwicklung mit C++“ installieren: https://docs.flutter.dev/platform-integration/windows/setup
 4. Für Android Android Studio und Android SDK einrichten: https://docs.flutter.dev/platform-integration/android/setup . `flutter doctor --android-licenses` ausführen und SDK-Lizenzen prüfen/akzeptieren.
 5. `01_Projekt_vorbereiten.bat` doppelklicken. Erzeugt die nativen Projektdateien, lädt SDK-Abhängigkeiten, formatiert den Code und ruft Analyse und Tests auf. Bei einem Fehler nicht blind fortfahren; Fehlermeldung prüfen. Flutter SDK, Android SDK und Build-Abhängigkeiten benötigen bei der Einrichtung Internet. Die fertige Demo-App selbst benötigt kein Internet.
-6. `02_Windows_starten.bat` doppelklicken. Es öffnet sich die native Windows-Anwendung. Das Fenster lässt sich mit Windows-Taste + Pfeil rechts anheften. Code-Datei: `lib/main.dart`.
+6. `02_Windows_starten.bat` doppelklicken. Es öffnet sich die native Windows-Anwendung. Das Fenster lässt sich mit Windows-Taste + Pfeil rechts anheften. Einstieg: `lib/main.dart`; die zentrale UI liegt in `lib/src/workspace.dart`.
 7. `03_Android_APK_bauen.bat` erzeugt bei erfolgreichem Build `build\app\outputs\flutter-apk\app-release.apk`. Für einen ersten privaten Test kann die von Flutter erzeugte APK verwendet werden; für spätere dauerhafte Updates ist ein eigener stabiler Signaturschlüssel erforderlich. Die APK auf das Handy übertragen, über den Dateimanager öffnen und gegebenenfalls die Installation aus dieser Quelle erlauben. Keine Sicherheitswarnungen ungeprüft ignorieren. Alternativ nach Aktivierung von USB-Debugging `flutter devices` und `flutter run -d <Geräte-ID>` verwenden.
 
-## Was in Version 0.1 vorhanden ist
+## Neuerungen in Version 0.2.1
+
+- Vier farblich unterscheidbare Finanz-Moduleinstellungen mit anpassbarem Titel und Untertitel.
+- Gemeinsame Buchungskategorien mit IDs, Namen und Farben; neue Kategorien, Archivierung und Reaktivierung. Historische Buchungen bleiben erhalten.
+- Fiktive Buchungshistorie: 24 abgeschlossene Monate und laufender Monat bis heute.
+- Gemeinsamer Finanzzustand im Arbeitsspeicher, EUR als feste Basiswährung; sechs Asset-Definitionen als vorbereiteter Katalog.
+- `lib/main.dart` enthält den Start und die Bibliotheksteile; `lib/src/` enthält Kernfunktionen, Modelle, Demo-Daten, App, Workspace und Einstellungswidgets. Der Workspace ist noch nicht pro Bildschirm aufgeteilt.
+- Neue Modell- und Widgettests, insgesamt sieben Tests vorgesehen.
+- Folgepatches: Buchungsinterface/Referenzen, CSV, Asset-Verwaltung und EK/AG. Keine Verschlüsselung, echte Persistenz oder externe Anbindung.
+
+## Was im bisherigen Prototyp vorhanden ist
 
 - Startseite: acht Module, +1 Assistent, Einstellungen, Monatsauswahl.
 - Bilanz: Demo-Buchungen hinzufügen, Kategorien, Bar/Digital, Datumswahl, Monatsdetails mit kumuliertem Monatssaldo (kein Anfangsbestand).
