@@ -89,7 +89,6 @@ class _WorkspaceState extends State<Workspace> {
     ),
   ];
   final decisions = <int, String>{};
-  Map<String, List<PlanItem>> get plan => finance.plan;
   @override
   void initState() {
     super.initState();
@@ -144,18 +143,6 @@ class _WorkspaceState extends State<Workspace> {
       .where((b) => b.date.year == month.year && b.date.month == month.month)
       .toList();
   int sum(Iterable<Booking> list) => list.fold(0, (a, b) => a + b.cents);
-  int planSum(String group, bool target) =>
-      plan[group]!.fold(0, (a, b) => a + (target ? b.target : b.actual));
-  int expensePlan(bool target) => plan.keys
-      .where(
-        (k) => ![
-          'Einkommen',
-          'Sparsumme',
-          'Schulden',
-          'Vermögensaufteilung',
-        ].contains(k),
-      )
-      .fold(0, (a, k) => a + planSum(k, target));
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: const Color(0xff08090b),
@@ -1230,171 +1217,9 @@ class _WorkspaceState extends State<Workspace> {
       onExport: saveCsv,
     ),
   ];
-  Widget planRow(String name, int a, int t, {bool bold = false}) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: Row(
-      children: [
-        Expanded(
-          flex: 5,
-          child: Text(
-            name,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Text(
-            money(a),
-            textAlign: TextAlign.end,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Text(
-            money(t),
-            textAlign: TextAlign.end,
-            style: const TextStyle(fontSize: 11, color: muted),
-          ),
-        ),
-      ],
-    ),
-  );
-  List<Widget> planBody() {
-    final a = planSum('Einkommen', false),
-        t = planSum('Einkommen', true),
-        ea = expensePlan(false),
-        et = expensePlan(true);
-    return [
-      hint('Monatliche Planwerte · fiktive Beispiele, getrennt von Buchungen'),
-      gap(),
-      panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: metric('Einkommen IST', a, color: green)),
-                Expanded(child: metric('Ausgaben IST', ea, color: red)),
-              ],
-            ),
-            gap(),
-            metric(
-              'Frei nach Sparrate',
-              a - ea - planSum('Sparsumme', false),
-              color: green,
-            ),
-            gap(),
-            const Divider(),
-            planRow('Einkommen', a, t),
-            planRow('Ausgaben', ea, et),
-            planRow(
-              'Sparrate',
-              planSum('Sparsumme', false),
-              planSum('Sparsumme', true),
-            ),
-          ],
-        ),
-      ),
-      heading('Buchungskategorien'),
-      hint('Gemeinsame Referenzwerte aus der Bilanz · antippen zum Bearbeiten'),
-      ...finance.activeCategories.map(budgetRow),
-      heading('IST / SOLL · Kategorien'),
-      Row(
-        children: [
-          const Expanded(
-            flex: 5,
-            child: Text(
-              'Position',
-              style: TextStyle(color: muted, fontSize: 11),
-            ),
-          ),
-          const Expanded(
-            flex: 3,
-            child: Text(
-              'IST',
-              textAlign: TextAlign.end,
-              style: TextStyle(color: green, fontSize: 11),
-            ),
-          ),
-          const Expanded(
-            flex: 3,
-            child: Text(
-              'SOLL',
-              textAlign: TextAlign.end,
-              style: TextStyle(color: muted, fontSize: 11),
-            ),
-          ),
-          const SizedBox(width: 24),
-        ],
-      ),
-      gap(5),
-      ...plan.entries.map(
-        (e) => Padding(
-          padding: const EdgeInsets.only(bottom: 7),
-          child: panel(
-            ExpansionTile(
-              tilePadding: const EdgeInsets.symmetric(horizontal: 10),
-              childrenPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: const Border(),
-              collapsedShape: const Border(),
-              title: planRow(
-                e.key,
-                planSum(e.key, false),
-                planSum(e.key, true),
-                bold: true,
-              ),
-              children: e.value
-                  .map((p) => planRow(p.name, p.actual, p.target))
-                  .toList(),
-            ),
-            padding: EdgeInsets.zero,
-          ),
-        ),
-      ),
-      heading('Ausgabenstruktur'),
-      ...plan.keys
-          .where(
-            (k) => ![
-              'Einkommen',
-              'Sparsumme',
-              'Schulden',
-              'Vermögensaufteilung',
-            ].contains(k),
-          )
-          .map(
-            (k) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(k, style: const TextStyle(fontSize: 12)),
-                      ),
-                      Text(
-                        money(planSum(k, false)),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                  gap(5),
-                  LinearProgressIndicator(
-                    value: ea == 0 ? 0 : planSum(k, false) / ea,
-                    color: gold,
-                    backgroundColor: surface,
-                  ),
-                ],
-              ),
-            ),
-          ),
-    ];
-  }
-
+  List<Widget> planBody() => [
+    PlanDashboard(finance: finance, onBudget: editBudget),
+  ];
   Future<void> editMemo({Memo? memo, DateTime? date}) async {
     String draft = memo?.text ?? '';
     final result = await showDialog<String>(
@@ -1927,7 +1752,7 @@ class _WorkspaceState extends State<Workspace> {
     ),
     gap(),
     hint('Die Auswahl aktiviert keine Automatisierung.'),
-    heading('Version 0.2.4 · Build 6'),
+    heading('Version 0.2.5 · Build 7'),
     hint(
       'Interface-Prototyp. Alles nur im Arbeitsspeicher; beim Neustart werden Änderungen verworfen.',
     ),
@@ -2017,8 +1842,15 @@ class _WorkspaceState extends State<Workspace> {
     if (settingsModule == Page.plan) ...[
       heading('Buchungskategorien'),
       ...finance.activeCategories.map(budgetRow),
-      hint(
-        'Referenzwerte gelten gemeinsam mit der Bilanz. Weitere Diagramme folgen separat.',
+      hint('Referenzwerte gelten gemeinsam mit der Bilanz.'),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('K-Bilanz für Vermögens-IST verwenden'),
+        subtitle: const Text(
+          'Ersetzt nur den manuellen Investitionsbestand im Vermögen; keine Buchungen.',
+        ),
+        value: finance.linkPortfolioToPlan,
+        onChanged: (v) => setState(() => finance.linkPortfolioToPlan = v),
       ),
     ],
     gap(),

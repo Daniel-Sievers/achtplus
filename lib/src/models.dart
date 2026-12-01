@@ -82,7 +82,9 @@ class ModulePreferences {
 /// Shared in-memory data. No persistence or network in this alpha.
 class FinanceState {
   final bookings = <Booking>[];
-  final plan = demoPlan;
+  final plan = newDemoPlan();
+  bool annualPlan = false;
+  bool linkPortfolioToPlan = false;
   final String baseCurrency = 'EUR';
   bool rollingBalance = false;
   int balanceDays = 30;
@@ -174,7 +176,8 @@ class Routine {
 class PlanItem {
   final String name;
   final int actual, target;
-  const PlanItem(this.name, this.actual, this.target);
+  final String? categoryId;
+  const PlanItem(this.name, this.actual, this.target, {this.categoryId});
 }
 
 class Offer {

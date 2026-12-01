@@ -1,8 +1,8 @@
-# 8+1 – Version 0.2.4+6 | Universelle Asset-Verwaltung
+# 8+1 – Version 0.2.5+7 | Finanzplanung und Visualisierung
 
 Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 400 logische Pixel breit, zentriert auf schwarzen Außenflächen; auf schmalen Geräten passt sich die Breite an. Die Höhe ist flexibel, Inhalte scrollen vertikal.
 
-**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Version 0.2.1 wurde vom Nutzer erfolgreich ausprobiert. Für 0.2.3 wurden 19 Tests und ein Android-Release-Build erfolgreich ausgeführt. Für 0.2.3.1 wurden eine beanstandungsfreie Analyse, 22 bestandene Tests und der Windows-Start bestätigt (Commit 67eef5b). Version 0.2.4 ist statisch geprüft, noch nicht kompiliert oder mit Flutter getestet. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
+**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Version 0.2.1 wurde vom Nutzer erfolgreich ausprobiert. Für 0.2.3 wurden 19 Tests und ein Android-Release-Build erfolgreich ausgeführt. Für 0.2.3.1 wurden eine beanstandungsfreie Analyse, 22 bestandene Tests und der Windows-Start bestätigt (Commit 67eef5b). Version 0.2.4 wurde als Commit 3975c11 veröffentlicht; ein eigener Testnachweis für diese Version liegt hier nicht vor. Version 0.2.5 wurde statisch geprüft, aber noch nicht mit Flutter kompiliert oder getestet. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
 
 ## Einrichtung auf Windows (einmalig)
 
@@ -13,6 +13,14 @@ Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 40
 5. `01_Projekt_vorbereiten.bat` doppelklicken. Erzeugt die nativen Projektdateien, lädt SDK-Abhängigkeiten, formatiert den Code und ruft Analyse und Tests auf. Bei einem Fehler nicht blind fortfahren; Fehlermeldung prüfen. Flutter SDK, Android SDK und Build-Abhängigkeiten benötigen bei der Einrichtung Internet. Die fertige Demo-App selbst benötigt kein Internet.
 6. `02_Windows_starten.bat` doppelklicken. Es öffnet sich die native Windows-Anwendung. Das Fenster lässt sich mit Windows-Taste + Pfeil rechts anheften. Einstieg: `lib/main.dart`; die zentrale UI liegt in `lib/src/workspace.dart`.
 7. `03_Android_APK_bauen.bat` erzeugt bei erfolgreichem Build `build\app\outputs\flutter-apk\app-release.apk`. Für einen ersten privaten Test kann die von Flutter erzeugte APK verwendet werden; für spätere dauerhafte Updates ist ein eigener stabiler Signaturschlüssel erforderlich. Die APK auf das Handy übertragen, über den Dateimanager öffnen und gegebenenfalls die Installation aus dieser Quelle erlauben. Keine Sicherheitswarnungen ungeprüft ignorieren. Alternativ nach Aktivierung von USB-Debugging `flutter devices` und `flutter run -d <Geräte-ID>` verwenden.
+
+## Neuerungen in Version 0.2.5
+
+- Sechs aufklappbare Planungsbereiche; IST/SOLL-Positionen bearbeiten, ergänzen und entfernen. Monatliche Beträge oder Jahresprojektion, Bestände bleiben unverändert.
+- Balkendiagramme für IST/SOLL, Ausgabenstruktur und Vermögensaufteilung. Sparen getrennt von laufenden Kosten.
+- Optionale Zuordnung jeder Ausgaben-/Sparposition zu einer Bilanz-Kategorie über ihre ID. Buchungen und Planwerte bleiben getrennt. Monats-SOLL ausdrücklich als manuelle Bilanz-Referenz übernehmbar.
+- Optionaler Ersatz des manuellen Investitionsbestands durch den bekannten Wert aus der K-Bilanz; fehlende Bewertungen werden ausgewiesen.
+- Details: [Patch-Dokumentation](docs/PATCH_0.2.5.md).
 
 ## Neuerungen in Version 0.2.4
 

@@ -1,7 +1,7 @@
 name: achtplus
 description: '8+1 – lokaler Interface-Prototyp'
 publish_to: 'none'
-version: 0.2.4+6
+version: 0.2.5+7
 environment:
   sdk: '>=3.13.0 <4.0.0'
   flutter: '>=3.50.0'

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 part 'src/core.dart';
+part 'src/plan_logic.dart';
+part 'src/plan_widgets.dart';
 part 'src/asset_logic.dart';
 part 'src/asset_catalog.dart';
 part 'src/asset_widgets.dart';

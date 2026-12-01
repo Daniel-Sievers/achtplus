@@ -6,18 +6,22 @@ const demoPlan = <String, List<PlanItem>>{
     PlanItem('Sonstiges', 10000, 0),
   ],
   'Wohnen': [
-    PlanItem('Miete', 62000, 60000),
-    PlanItem('Strom / Internet', 6500, 6000),
+    PlanItem('Miete', 62000, 60000, categoryId: 'general'),
+    PlanItem('Strom / Internet', 6500, 6000, categoryId: 'general'),
   ],
   'Lebensmittel / Gesundheit': [
-    PlanItem('Essen', 34000, 30000),
-    PlanItem('Gesundheit', 1500, 2000),
+    PlanItem('Essen', 34000, 30000, categoryId: 'food'),
+    PlanItem('Gesundheit', 1500, 2000, categoryId: 'general'),
   ],
-  'Mobilität': [PlanItem('ÖPNV', 6300, 6300)],
-  'Versicherung / Berufliches': [PlanItem('Versicherungen', 1600, 1600)],
-  'Abos / Verträge': [PlanItem('Abonnements', 4300, 3000)],
-  'Variable Kosten': [PlanItem('Freizeit', 8000, 6000)],
-  'Sparsumme': [PlanItem('Investitionen', 10000, 20000)],
+  'Mobilität': [PlanItem('ÖPNV', 6300, 6300, categoryId: 'general')],
+  'Versicherung / Berufliches': [
+    PlanItem('Versicherungen', 1600, 1600, categoryId: 'general'),
+  ],
+  'Abos / Verträge': [
+    PlanItem('Abonnements', 4300, 3000, categoryId: 'general'),
+  ],
+  'Variable Kosten': [PlanItem('Freizeit', 8000, 6000, categoryId: 'luxury')],
+  'Sparsumme': [PlanItem('Investitionen', 10000, 20000, categoryId: 'invest')],
   'Schulden': [PlanItem('Offener Kreditbestand', 50000, 0)],
   'Vermögensaufteilung': [
     PlanItem('Liquidität', 240000, 300000),
