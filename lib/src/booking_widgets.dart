@@ -183,19 +183,26 @@ class _BudgetEditorState extends State<BudgetEditor> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RadioListTile<bool>(
-            contentPadding: EdgeInsets.zero,
-            value: false,
+          RadioGroup<bool>(
             groupValue: average,
-            onChanged: (v) => setState(() => average = v!),
-            title: const Text('Manueller Monatswert'),
-          ),
-          RadioListTile<bool>(
-            contentPadding: EdgeInsets.zero,
-            value: true,
-            groupValue: average,
-            onChanged: (v) => setState(() => average = v!),
-            title: const Text('Historischer Durchschnitt'),
+            onChanged: (v) {
+              if (v != null) setState(() => average = v);
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                RadioListTile<bool>(
+                  contentPadding: EdgeInsets.zero,
+                  value: false,
+                  title: Text('Manueller Monatswert'),
+                ),
+                RadioListTile<bool>(
+                  contentPadding: EdgeInsets.zero,
+                  value: true,
+                  title: Text('Historischer Durchschnitt'),
+                ),
+              ],
+            ),
           ),
           if (!average)
             TextFormField(
@@ -290,19 +297,26 @@ class _PeriodEditorState extends State<PeriodEditor> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RadioListTile<bool>(
-            contentPadding: EdgeInsets.zero,
-            value: false,
+          RadioGroup<bool>(
             groupValue: rolling,
-            onChanged: (v) => setState(() => rolling = v!),
-            title: const Text('Kalendermonat'),
-          ),
-          RadioListTile<bool>(
-            contentPadding: EdgeInsets.zero,
-            value: true,
-            groupValue: rolling,
-            onChanged: (v) => setState(() => rolling = v!),
-            title: const Text('Rollierend bis heute'),
+            onChanged: (v) {
+              if (v != null) setState(() => rolling = v);
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                RadioListTile<bool>(
+                  contentPadding: EdgeInsets.zero,
+                  value: false,
+                  title: Text('Kalendermonat'),
+                ),
+                RadioListTile<bool>(
+                  contentPadding: EdgeInsets.zero,
+                  value: true,
+                  title: Text('Rollierend bis heute'),
+                ),
+              ],
+            ),
           ),
           if (rolling)
             TextFormField(

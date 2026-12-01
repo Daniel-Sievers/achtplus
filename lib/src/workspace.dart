@@ -744,7 +744,7 @@ class _WorkspaceState extends State<Workspace> {
 
   Widget bookingCategory() => DropdownButtonFormField<String>(
     key: ValueKey('booking-category-$category'),
-    value: category,
+    initialValue: category,
     decoration: InputDecoration(
       labelText: 'Kategorie',
       enabledBorder: OutlineInputBorder(
@@ -1068,8 +1068,6 @@ class _WorkspaceState extends State<Workspace> {
         fileName: name,
         bytes: Uint8List.fromList(utf8.encode(content)),
         mimeType: 'text/csv',
-        type: FileType.custom,
-        allowedExtensions: ['csv'],
       );
       if (mounted && uri != null) notice('CSV-Datei gespeichert.');
     } catch (_) {
@@ -1227,7 +1225,7 @@ class _WorkspaceState extends State<Workspace> {
 
   List<Widget> cryptoBody() => [
     DropdownButtonFormField<String>(
-      value: asset,
+      initialValue: asset,
       decoration: const InputDecoration(labelText: 'Asset'),
       items: finance.assets
           .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
@@ -1569,7 +1567,7 @@ class _WorkspaceState extends State<Workspace> {
                   borderRadius: BorderRadius.circular(7),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: d == selected ? blue.withOpacity(.22) : bg,
+                      color: d == selected ? blue.withValues(alpha: .22) : bg,
                       borderRadius: BorderRadius.circular(7),
                     ),
                     child: Column(
@@ -1917,19 +1915,28 @@ class _WorkspaceState extends State<Workspace> {
       ),
     ),
     heading('Datensicherung – geplante Modi'),
-    ...['Offline', 'Upload', 'Download', 'Beidseitig'].map(
-      (s) => RadioListTile<String>(
-        contentPadding: EdgeInsets.zero,
-        value: s,
-        groupValue: sync,
-        onChanged: (v) => setState(() => sync = v!),
-        title: Text(s),
-        subtitle: Text(switch (s) {
-          'Offline' => 'Nur lokal',
-          'Upload' => 'Lokal → Dropbox (Backup)',
-          'Download' => 'Dropbox → lokal',
-          _ => 'Handy ↔ Laptop über Dropbox',
-        }),
+    RadioGroup<String>(
+      groupValue: sync,
+      onChanged: (v) {
+        if (v != null) setState(() => sync = v);
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: ['Offline', 'Upload', 'Download', 'Beidseitig']
+            .map(
+              (s) => RadioListTile<String>(
+                contentPadding: EdgeInsets.zero,
+                value: s,
+                title: Text(s),
+                subtitle: Text(switch (s) {
+                  'Offline' => 'Nur lokal',
+                  'Upload' => 'Lokal → Dropbox (Backup)',
+                  'Download' => 'Dropbox → lokal',
+                  _ => 'Handy ↔ Laptop über Dropbox',
+                }),
+              ),
+            )
+            .toList(),
       ),
     ),
     hint('Nur Auswahlvorschau. Kein Upload oder Download implementiert.'),
@@ -1958,7 +1965,7 @@ class _WorkspaceState extends State<Workspace> {
     ),
     heading('Assistent'),
     DropdownButtonFormField<String>(
-      value: assistantMode,
+      initialValue: assistantMode,
       decoration: const InputDecoration(labelText: 'Geplanter Freigabemodus'),
       items: [
         'Mit Freigabe',
@@ -1968,7 +1975,7 @@ class _WorkspaceState extends State<Workspace> {
     ),
     gap(),
     hint('Die Auswahl aktiviert keine Automatisierung.'),
-    heading('Version 0.2.3'),
+    heading('Version 0.2.3 · Build 5'),
     hint(
       'Interface-Prototyp. Alles nur im Arbeitsspeicher; beim Neustart werden Änderungen verworfen.',
     ),

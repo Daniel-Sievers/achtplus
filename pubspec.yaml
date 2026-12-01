@@ -1,15 +1,15 @@
 name: achtplus
 description: '8+1 – lokaler Interface-Prototyp'
 publish_to: 'none'
-version: 0.2.3+4
+version: 0.2.3+5
 environment:
-  sdk: '>=3.10.0 <4.0.0'
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.50.0'
 dependencies:
   file_picker: 13.4.1
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
+  material_ui: 1.11.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
