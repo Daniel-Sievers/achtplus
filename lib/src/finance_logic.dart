@@ -8,23 +8,31 @@ class FinancePeriod {
       !dayOnly(date).isBefore(start) && !dayOnly(date).isAfter(end);
 }
 
-FinancePeriod balancePeriod(DateTime month, DateTime today,
-    {required bool rolling, required int days}) {
+FinancePeriod balancePeriod(
+  DateTime month,
+  DateTime today, {
+  required bool rolling,
+  required int days,
+}) {
   final now = dayOnly(today);
   return rolling
       ? FinancePeriod(shiftDay(now, 1 - days), now)
-      : FinancePeriod(DateTime(month.year, month.month),
-          DateTime(month.year, month.month + 1, 0));
+      : FinancePeriod(
+          DateTime(month.year, month.month),
+          DateTime(month.year, month.month + 1, 0),
+        );
 }
 
 int expenseTotal(
-        Iterable<Booking> bookings, String categoryId, FinancePeriod period) =>
-    bookings
-        .where((b) =>
-            b.categoryId == categoryId &&
-            b.cents < 0 &&
-            period.contains(b.date))
-        .fold<int>(0, (total, b) => total - b.cents);
+  Iterable<Booking> bookings,
+  String categoryId,
+  FinancePeriod period,
+) => bookings
+    .where(
+      (b) =>
+          b.categoryId == categoryId && b.cents < 0 && period.contains(b.date),
+    )
+    .fold<int>(0, (total, b) => total - b.cents);
 
 // Reference averages use known complete months only. A covered month with no
 // transactions counts as zero, but months before coverage do not.
@@ -34,9 +42,14 @@ class BudgetReference {
   const BudgetReference(this.cents, this.coveredMonths);
 }
 
-BudgetReference categoryReference(FinanceState finance,
-    FinanceCategory category, FinancePeriod period, DateTime today,
-    {required bool rolling, required int days}) {
+BudgetReference categoryReference(
+  FinanceState finance,
+  FinanceCategory category,
+  FinancePeriod period,
+  DateTime today, {
+  required bool rolling,
+  required int days,
+}) {
   int? monthly = category.referenceCents;
   var covered = 0;
   if (category.useAverage) {
@@ -50,8 +63,11 @@ BudgetReference categoryReference(FinanceState finance,
           start.isBefore(coverage) ||
           (category.createdOn != null && start.isBefore(category.createdOn!)))
         continue;
-      total += expenseTotal(finance.bookings, category.id,
-          FinancePeriod(start, DateTime(start.year, start.month + 1, 0)));
+      total += expenseTotal(
+        finance.bookings,
+        category.id,
+        FinancePeriod(start, DateTime(start.year, start.month + 1, 0)),
+      );
       covered++;
     }
     monthly = covered == 0 ? null : (total + covered ~/ 2) ~/ covered;

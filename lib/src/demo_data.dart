@@ -3,15 +3,15 @@ part of '../main.dart';
 const demoPlan = <String, List<PlanItem>>{
   'Einkommen': [
     PlanItem('Angestelltentätigkeit', 235000, 250000),
-    PlanItem('Sonstiges', 10000, 0)
+    PlanItem('Sonstiges', 10000, 0),
   ],
   'Wohnen': [
     PlanItem('Miete', 62000, 60000),
-    PlanItem('Strom / Internet', 6500, 6000)
+    PlanItem('Strom / Internet', 6500, 6000),
   ],
   'Lebensmittel / Gesundheit': [
     PlanItem('Essen', 34000, 30000),
-    PlanItem('Gesundheit', 1500, 2000)
+    PlanItem('Gesundheit', 1500, 2000),
   ],
   'Mobilität': [PlanItem('ÖPNV', 6300, 6300)],
   'Versicherung / Berufliches': [PlanItem('Versicherungen', 1600, 1600)],
@@ -21,7 +21,7 @@ const demoPlan = <String, List<PlanItem>>{
   'Schulden': [PlanItem('Offener Kreditbestand', 50000, 0)],
   'Vermögensaufteilung': [
     PlanItem('Liquidität', 240000, 300000),
-    PlanItem('Investitionen', 750000, 1000000)
+    PlanItem('Investitionen', 750000, 1000000),
   ],
 };
 

@@ -1,0 +1,4 @@
+﻿ID;Datum;Kategorie;Betrag;Währung;Zahlungsart;Notiz
+CSV-DEMO-1;2026-10-28;Essen;-12.50;EUR;Bar;"Test: Einkauf; Käse"
+CSV-DEMO-2;2026-10-29;Reisen;-42.00;EUR;Digital;Test: neue Kategorie
+CSV-DEMO-3;2026-10-30;Allgemein;125.00;EUR;Digital;Test: Einnahme

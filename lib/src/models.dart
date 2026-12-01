@@ -17,7 +17,7 @@ enum Page {
   moduleSettings,
   dayOverview,
   categoryDetail,
-  amountEntry
+  amountEntry,
 }
 
 const titles = {
@@ -37,21 +37,22 @@ const titles = {
   Page.moduleSettings: 'Moduleinstellungen',
   Page.dayOverview: 'Tagesübersicht',
   Page.categoryDetail: 'Kategorie',
-  Page.amountEntry: 'Betrag eingeben'
+  Page.amountEntry: 'Betrag eingeben',
 };
 
 class Booking {
   final String id, categoryId, channel, memo, currency;
   final DateTime date;
   final int cents;
-  const Booking(
-      {required this.id,
-      required this.date,
-      required this.cents,
-      required this.categoryId,
-      required this.channel,
-      required this.memo,
-      this.currency = 'EUR'});
+  const Booking({
+    required this.id,
+    required this.date,
+    required this.cents,
+    required this.categoryId,
+    required this.channel,
+    required this.memo,
+    this.currency = 'EUR',
+  });
 }
 
 class FinanceCategory {
@@ -63,8 +64,13 @@ class FinanceCategory {
   bool useAverage = false;
   int averageMonths = 12;
   DateTime? createdOn;
-  FinanceCategory(this.id, this.name, this.color, this.referenceCents,
-      {this.archived = false});
+  FinanceCategory(
+    this.id,
+    this.name,
+    this.color,
+    this.referenceCents, {
+    this.archived = false,
+  });
 }
 
 class ModulePreferences {
@@ -77,7 +83,12 @@ class AssetDefinition {
   final String id, name, group, unit;
   final int decimals;
   const AssetDefinition(
-      this.id, this.name, this.group, this.unit, this.decimals);
+    this.id,
+    this.name,
+    this.group,
+    this.unit,
+    this.decimals,
+  );
 }
 
 /// Shared in-memory data. No persistence or network in this alpha.
@@ -115,14 +126,20 @@ class FinanceState {
       categories.firstWhere((c) => c.id == id);
   bool nameAvailable(String name, {String? exceptId}) =>
       name.trim().isNotEmpty &&
-      !categories.any((c) =>
-          c.id != exceptId &&
-          c.name.toLowerCase() == name.trim().toLowerCase());
+      !categories.any(
+        (c) =>
+            c.id != exceptId &&
+            c.name.toLowerCase() == name.trim().toLowerCase(),
+      );
   FinanceCategory addCategory(String name, Color color) {
     if (!nameAvailable(name))
       throw ArgumentError('Kategoriename bereits vergeben oder leer');
-    final c =
-        FinanceCategory('custom-${_nextCategory++}', name.trim(), color, 0);
+    final c = FinanceCategory(
+      'custom-${_nextCategory++}',
+      name.trim(),
+      color,
+      0,
+    );
     c.createdOn = dayOnly(DateTime.now());
     categories.add(c);
     return c;
@@ -134,16 +151,28 @@ class FinanceState {
     return true;
   }
 
-  void addBooking(DateTime date, int cents, String categoryId, String channel,
-      String memo) {
+  void addBooking(
+    DateTime date,
+    int cents,
+    String categoryId,
+    String channel,
+    String memo,
+  ) {
     categoryById(categoryId); // reject unknown IDs
-    bookings.add(Booking(
-        id: 'booking-${_nextBooking++}',
+    String id;
+    do {
+      id = 'booking-${_nextBooking++}';
+    } while (bookings.any((b) => b.id == id));
+    bookings.add(
+      Booking(
+        id: id,
         date: dayOnly(date),
         cents: cents,
         categoryId: categoryId,
         channel: channel,
-        memo: memo));
+        memo: memo,
+      ),
+    );
   }
 }
 

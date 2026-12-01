@@ -22,7 +22,7 @@ const months = [
   'September',
   'Oktober',
   'November',
-  'Dezember'
+  'Dezember',
 ];
 String dateLabel(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
@@ -30,9 +30,10 @@ DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime shiftDay(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 String money(int cents) {
   final abs = cents.abs();
-  final whole = (abs ~/ 100)
-      .toString()
-      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+  final whole = (abs ~/ 100).toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => '.',
+  );
   return '${cents < 0 ? '−' : ''}$whole,${(abs % 100).toString().padLeft(2, '0')} €';
 }
 
