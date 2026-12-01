@@ -29,6 +29,7 @@ const demoPlan = <String, List<PlanItem>>{
 /// are genuine calendar dates; the current month has no future bookings.
 void seedDemoBookings(FinanceState finance, DateTime today) {
   final now = dayOnly(today);
+  finance.coverageStart = DateTime(now.year, now.month - 24);
   for (var offset = 24; offset >= 0; offset--) {
     final m = DateTime(now.year, now.month - offset);
     void add(int day, int cents, String category, String channel, String memo) {

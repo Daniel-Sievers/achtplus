@@ -23,9 +23,9 @@ void main() {
     expect(find.text('Bilanz'), findsOneWidget);
     await tester.tap(find.text('Bilanz'));
     await tester.pumpAndSettle();
-    expect(find.text('Heute buchen'), findsOneWidget);
-    await tester.ensureVisible(find.text('Heute buchen'));
-    await tester.tap(find.text('Heute buchen'));
+    expect(find.text('Buchen'), findsOneWidget);
+    await tester.ensureVisible(find.text('Buchen'));
+    await tester.tap(find.text('Buchen'));
     await tester.pumpAndSettle();
     expect(find.text('Buchung hinzufügen'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
@@ -102,6 +102,124 @@ void main() {
     await tester.tap(find.byTooltip('Startseite'));
     await tester.pumpAndSettle();
     expect(find.text('Meine Finanzen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('Rollierender Zeitraum zählt heute mit, Monatsgrenzen bleiben exakt',
+      () {
+    final now = DateTime(2026, 12, 1);
+    final rolling = balancePeriod(now, now, rolling: true, days: 30);
+    expect(rolling.start, DateTime(2026, 11, 2));
+    expect(rolling.contains(DateTime(2026, 11, 1)), isFalse);
+    expect(rolling.contains(now), isTrue);
+    final feb = balancePeriod(DateTime(2024, 2), now, rolling: false, days: 30);
+    expect(feb.end, DateTime(2024, 2, 29));
+  });
+  test('Grenzwerte: Ausgaben, bekannte Monate und 30-Tage-Skalierung', () {
+    final f = FinanceState();
+    final now = DateTime(2026, 12, 1);
+    final c = f.categoryById('food');
+    f.coverageStart = DateTime(2026, 10);
+    f.addBooking(DateTime(2026, 10, 5), -10000, c.id, 'Bar', 'Test');
+    f.addBooking(DateTime(2026, 10, 5), 5000, c.id, 'Bar', 'Einnahme');
+    f.addBooking(now, -90000, c.id, 'Bar', 'Laufender Monat');
+    final p = balancePeriod(now, now, rolling: false, days: 30);
+    expect(expenseTotal(f.bookings, c.id, p), 90000);
+    expect(
+        categoryReference(f, c, p, now, rolling: true, days: 60).cents, 60000);
+    c.useAverage = true;
+    final ref = categoryReference(f, c, p, now, rolling: false, days: 30);
+    expect(ref.coveredMonths, 2);
+    expect(ref.cents, 5000);
+    f.coverageStart = null;
+    expect(categoryReference(f, c, p, now, rolling: false, days: 30).cents,
+        isNull);
+  });
+  test('Taschenrechner rechnet exakt und verhindert ungültige Beträge', () {
+    final c = BookingCalculator();
+    for (final k in ['0', ',', '1', '+', '0', ',', '2', '=']) {
+      c.press(k);
+    }
+    expect(c.review(), 30);
+    for (final k in ['C', '1', '÷', '3', '=']) {
+      c.press(k);
+    }
+    expect(c.review(), 33);
+    for (final k in ['C', '1', '÷', '0', '=']) {
+      c.press(k);
+    }
+    expect(c.review(), isNull);
+    expect(c.error, contains('null'));
+    for (final k in ['C', '1', '−', '2', '=']) {
+      c.press(k);
+    }
+    expect(c.review(), isNull);
+    for (final k in ['C', '2', '×', '3']) {
+      c.press(k);
+    }
+    expect(c.review(), 600);
+  });
+  testWidgets('Buchungsprüfung übernimmt Betrag und behält Entwurf',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const AchtPlus());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bilanz'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Buchen'));
+    await tester.tap(find.text('Buchen'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('open-calculator')));
+    await tester.tap(find.byKey(const ValueKey('open-calculator')));
+    await tester.pumpAndSettle();
+    expect(find.text('Taschenrechner'), findsOneWidget);
+    expect(find.byTooltip('Startseite'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('calc-7')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('calc-+')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('calc-3')));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Buchung prüfen'));
+    await tester.tap(find.text('Buchung prüfen'));
+    await tester.pumpAndSettle();
+    expect(find.text('10,00 €'), findsOneWidget);
+    await tester
+        .ensureVisible(find.widgetWithText(FilledButton, 'Buchung hinzufügen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Buchung hinzufügen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tagesübersicht'), findsOneWidget);
+    expect(find.text('−10,00 €'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+      'Monatsdetails führen bei Buchungen zur Übersicht, sonst zur Eingabe',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const AchtPlus());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bilanz'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Monatsdetails'));
+    await tester.tap(find.text('Monatsdetails'));
+    await tester.pumpAndSettle();
+    final now = DateTime.now();
+    final first = dateLabel(DateTime(now.year, now.month, 1));
+    await tester.ensureVisible(find.text(first));
+    await tester.tap(find.text(first));
+    await tester.pumpAndSettle();
+    expect(find.text('Tagesübersicht'), findsOneWidget);
+    await tester.tap(find.byTooltip('Zurück'));
+    await tester.pumpAndSettle();
+    // Day 28 or 29 is not used by the demo generator (except today).
+    final empty =
+        dateLabel(DateTime(now.year, now.month, now.day == 28 ? 26 : 28));
+    await tester.ensureVisible(find.text(empty));
+    await tester.tap(find.text(empty));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('open-calculator')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

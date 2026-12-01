@@ -14,7 +14,10 @@ enum Page {
   settings,
   day,
   month,
-  moduleSettings
+  moduleSettings,
+  dayOverview,
+  categoryDetail,
+  amountEntry
 }
 
 const titles = {
@@ -31,7 +34,10 @@ const titles = {
   Page.settings: 'Einstellungen',
   Page.day: 'Buchung hinzufügen',
   Page.month: 'Monatsdetails',
-  Page.moduleSettings: 'Moduleinstellungen'
+  Page.moduleSettings: 'Moduleinstellungen',
+  Page.dayOverview: 'Tagesübersicht',
+  Page.categoryDetail: 'Kategorie',
+  Page.amountEntry: 'Betrag eingeben'
 };
 
 class Booking {
@@ -54,6 +60,9 @@ class FinanceCategory {
   Color color;
   bool archived;
   int referenceCents;
+  bool useAverage = false;
+  int averageMonths = 12;
+  DateTime? createdOn;
   FinanceCategory(this.id, this.name, this.color, this.referenceCents,
       {this.archived = false});
 }
@@ -76,6 +85,9 @@ class FinanceState {
   final bookings = <Booking>[];
   final plan = demoPlan;
   final String baseCurrency = 'EUR';
+  bool rollingBalance = false;
+  int balanceDays = 30;
+  DateTime? coverageStart;
   final categories = <FinanceCategory>[
     FinanceCategory('food', 'Essen', gold, 30000),
     FinanceCategory('general', 'Allgemein', blue, 75000),
@@ -111,6 +123,7 @@ class FinanceState {
       throw ArgumentError('Kategoriename bereits vergeben oder leer');
     final c =
         FinanceCategory('custom-${_nextCategory++}', name.trim(), color, 0);
+    c.createdOn = dayOnly(DateTime.now());
     categories.add(c);
     return c;
   }

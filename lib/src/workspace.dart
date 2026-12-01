@@ -12,13 +12,20 @@ class _WorkspaceState extends State<Workspace> {
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime selected = dayOnly(DateTime.now());
   late DateTime bookingDay = dayOnly(DateTime.now());
+  DateTime overviewDay = dayOnly(DateTime.now());
+  String selectedCategory = 'food';
+  BookingCalculator calculator = BookingCalculator();
   final finance = FinanceState();
   List<Booking> get bookings => finance.bookings;
   Page settingsModule = Page.balance;
   String titleOf(Page p) => finance.modules[p]?.title ?? titles[p]!;
   Page? get currentFinanceModule {
     if (finance.modules.containsKey(page)) return page;
-    if (page == Page.day || page == Page.month) {
+    if (page == Page.day ||
+        page == Page.month ||
+        page == Page.dayOverview ||
+        page == Page.categoryDetail ||
+        page == Page.amountEntry) {
       for (final p in history.reversed) {
         if (finance.modules.containsKey(p)) return p;
       }
@@ -144,42 +151,45 @@ class _WorkspaceState extends State<Workspace> {
                         if (!didPop) back();
                       },
                       child: Scaffold(
-                        appBar: AppBar(
-                            backgroundColor: bg,
-                            leading: page == Page.home
-                                ? null
-                                : IconButton(
-                                    tooltip: 'Zurück',
-                                    onPressed: back,
-                                    icon: const Icon(Icons.arrow_back)),
-                            title: Text(
-                                page == Page.moduleSettings
-                                    ? '${titleOf(settingsModule)} · Einstellungen'
-                                    : titleOf(page),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700)),
-                            actions: [
-                              if (page != Page.home)
-                                IconButton(
-                                    tooltip: 'Startseite',
-                                    onPressed: home,
-                                    icon: const Icon(Icons.home_outlined)),
-                              if (page != Page.settings &&
-                                  page != Page.moduleSettings)
-                                IconButton(
-                                    tooltip: currentFinanceModule == null
-                                        ? 'Einstellungen'
-                                        : '${titleOf(currentFinanceModule!)}-Einstellungen',
-                                    onPressed: openSettings,
-                                    icon: Icon(Icons.settings_outlined,
-                                        color: finance
-                                            .modules[currentFinanceModule]
-                                            ?.accent))
-                            ]),
+                        appBar: page == Page.amountEntry
+                            ? null
+                            : AppBar(
+                                backgroundColor: bg,
+                                leading: page == Page.home
+                                    ? null
+                                    : IconButton(
+                                        tooltip: 'Zurück',
+                                        onPressed: back,
+                                        icon: const Icon(Icons.arrow_back)),
+                                title: Text(
+                                    page == Page.moduleSettings
+                                        ? '${titleOf(settingsModule)} · Einstellungen'
+                                        : titleOf(page),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700)),
+                                actions: [
+                                    if (page != Page.home)
+                                      IconButton(
+                                          tooltip: 'Startseite',
+                                          onPressed: home,
+                                          icon:
+                                              const Icon(Icons.home_outlined)),
+                                    if (page != Page.settings &&
+                                        page != Page.moduleSettings)
+                                      IconButton(
+                                          tooltip: currentFinanceModule == null
+                                              ? 'Einstellungen'
+                                              : '${titleOf(currentFinanceModule!)}-Einstellungen',
+                                          onPressed: openSettings,
+                                          icon: Icon(Icons.settings_outlined,
+                                              color: finance
+                                                  .modules[currentFinanceModule]
+                                                  ?.accent))
+                                  ]),
                         body: SafeArea(
-                            top: false,
+                            top: page == Page.amountEntry,
                             child: SingleChildScrollView(
                                 key: ValueKey(page),
                                 padding:
@@ -188,13 +198,19 @@ class _WorkspaceState extends State<Workspace> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      const _DemoBanner(),
-                                      const SizedBox(height: 16),
+                                      if (page != Page.amountEntry) ...[
+                                        const _DemoBanner(),
+                                        const SizedBox(height: 16)
+                                      ],
                                       ...switch (page) {
                                         Page.home => homeBody(),
                                         Page.balance => balanceBody(),
                                         Page.month => monthBody(),
                                         Page.day => dayBody(),
+                                        Page.dayOverview => dayOverviewBody(),
+                                        Page.categoryDetail =>
+                                          categoryDetailBody(),
+                                        Page.amountEntry => amountEntryBody(),
                                         Page.annual => annualBody(),
                                         Page.crypto => cryptoBody(),
                                         Page.plan => planBody(),
@@ -321,56 +337,158 @@ class _WorkspaceState extends State<Workspace> {
             style: TextStyle(
                 fontSize: 21, fontWeight: FontWeight.bold, color: color))
       ]);
+  FinancePeriod get currentPeriod => balancePeriod(month, DateTime.now(),
+      rolling: finance.rollingBalance, days: finance.balanceDays);
+  BudgetReference referenceFor(FinanceCategory c) =>
+      categoryReference(finance, c, currentPeriod, dayOnly(DateTime.now()),
+          rolling: finance.rollingBalance, days: finance.balanceDays);
+  String get periodLabel =>
+      '${dateLabel(currentPeriod.start)} – ${dateLabel(currentPeriod.end)}';
   List<Widget> balanceBody() {
-    final list = monthly;
+    final period = currentPeriod;
+    final list = bookings.where((b) => period.contains(b.date)).toList();
     final ins = sum(list.where((b) => b.cents > 0));
     final outs = -sum(list.where((b) => b.cents < 0));
     return [
-      monthBar(),
+      if (!finance.rollingBalance)
+        monthBar()
+      else
+        panel(Column(children: [
+          Text('Letzte ${finance.balanceDays} Tage',
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+          hint(periodLabel),
+        ])),
       gap(),
       panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        metric('Demo-Monatssaldo (ohne Anfangsbestand)', ins - outs,
-            color: green),
+        metric('Zeitraumsaldo (ohne Anfangsbestand)', ins - outs,
+            color: ins >= outs ? green : red),
         gap(),
         Row(children: [
           Expanded(child: metric('Einnahmen', ins, color: green)),
           Expanded(child: metric('Abflüsse', outs, color: red))
-        ])
+        ]),
       ])),
       heading('Kategorien'),
+      hint('Weiß: Ausgaben · Blau: Referenzwert'),
+      gap(6),
       ...finance.categories
           .where((c) => !c.archived || list.any((b) => b.categoryId == c.id))
           .map((c) {
-        final out =
-            -sum(list.where((b) => b.categoryId == c.id && b.cents < 0));
-        return panel(Column(children: [
-          Row(children: [
-            Icon(Icons.circle, size: 10, color: c.color),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Text(c.archived ? '${c.name} (archiviert)' : c.name)),
-            Text(money(out))
-          ]),
-          gap(8),
-          LinearProgressIndicator(
-              value: outs == 0 ? 0 : out / outs,
-              color: c.color,
-              backgroundColor: bg)
-        ]));
+        final out = expenseTotal(list, c.id, period);
+        final ref = referenceFor(c);
+        final limit = ref.cents;
+        final percent = limit != null && limit > 0
+            ? '${(out * 100 / limit).toStringAsFixed(0)} % der Referenz'
+            : '';
+        final excess = limit != null && limit > 0 && out > limit
+            ? ' · ${money(out - limit)} darüber (+${((out - limit) * 100 / limit).toStringAsFixed(0)} %)'
+            : '';
+        return panel(
+            InkWell(
+                onTap: () {
+                  selectedCategory = c.id;
+                  open(Page.categoryDetail);
+                },
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        Icon(Icons.circle, size: 12, color: c.color),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: Text(c.archived
+                                ? '${c.name} (archiviert)'
+                                : c.name)),
+                        const Icon(Icons.chevron_right, color: muted)
+                      ]),
+                      gap(5),
+                      Wrap(spacing: 5, runSpacing: 4, children: [
+                        Text(money(out)),
+                        const Text('/', style: TextStyle(color: muted)),
+                        Text(limit == null ? '—' : money(limit),
+                            style: const TextStyle(color: blue))
+                      ]),
+                      gap(8),
+                      BudgetBar(actual: out, limit: limit),
+                      gap(4),
+                      if (limit != null && limit > 0)
+                        Text('$percent$excess',
+                            style: TextStyle(
+                                fontSize: 11, color: out > limit ? red : muted))
+                      else
+                        hint('Keine positive Referenz gesetzt'),
+                      if (c.useAverage)
+                        hint(
+                            'Durchschnitt: ${ref.coveredMonths}/${c.averageMonths} abgeschlossene Monate'),
+                    ])),
+            padding: const EdgeInsets.all(12));
       }).expand((w) => [w, gap(7)]),
       FilledButton.icon(
-          onPressed: () {
-            bookingDay = dayOnly(DateTime.now());
-            open(Page.day);
-          },
+          onPressed: () => startBooking(dayOnly(DateTime.now())),
           icon: const Icon(Icons.add),
-          label: const Text('Heute buchen')),
+          label: const Text('Buchen')),
       OutlinedButton(
-          onPressed: () => open(Page.month),
+          onPressed: () {
+            if (finance.rollingBalance) {
+              final now = DateTime.now();
+              month = DateTime(now.year, now.month);
+            }
+            open(Page.month);
+          },
           child: const Text('Monatsdetails')),
       OutlinedButton(
           onPressed: () => open(Page.plan),
-          child: const Text('Regelmäßige Kosten / Finanzplan'))
+          child: const Text('Regelmäßige Kosten / Finanzplan')),
+    ];
+  }
+
+  Widget bookingRow(Booking b, {bool showDate = false}) {
+    final c = finance.categoryById(b.categoryId);
+    return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(Icons.circle, color: c.color, size: 12),
+        title: Text(c.name),
+        subtitle: Text([
+          if (showDate) dateLabel(b.date),
+          b.channel,
+          if (b.memo.isNotEmpty) b.memo
+        ].join(' · ')),
+        trailing: Text(money(b.cents),
+            style: TextStyle(color: b.cents < 0 ? red : green)));
+  }
+
+  List<Widget> categoryDetailBody() {
+    final c = finance.categoryById(selectedCategory);
+    final list = bookings
+        .where((b) => b.categoryId == c.id && currentPeriod.contains(b.date))
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    final actual = expenseTotal(list, c.id, currentPeriod),
+        limit = referenceFor(c).cents;
+    final referenceLabel = limit == null ? '—' : money(limit);
+    return [
+      heading(c.name),
+      hint(periodLabel),
+      gap(),
+      panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        metric('Ausgaben', actual),
+        gap(),
+        Text('Referenz: $referenceLabel', style: const TextStyle(color: blue)),
+        gap(),
+        BudgetBar(actual: actual, limit: limit)
+      ])),
+      OutlinedButton(
+          onPressed: () => editBudget(c),
+          child: const Text('Referenz bearbeiten')),
+      heading('Buchungen'),
+      if (list.isEmpty) hint('Keine Buchungen in diesem Zeitraum.'),
+      ...list.map((b) => bookingRow(b, showDate: true)),
+      if (!c.archived)
+        FilledButton.icon(
+            onPressed: () =>
+                startBooking(dayOnly(DateTime.now()), categoryId: c.id),
+            icon: const Icon(Icons.add),
+            label: const Text('In dieser Kategorie buchen'))
     ];
   }
 
@@ -391,7 +509,7 @@ class _WorkspaceState extends State<Workspace> {
               contentPadding: EdgeInsets.zero,
               title: Text(dateLabel(d)),
               subtitle: entries.isEmpty
-                  ? null
+                  ? const Text('Keine Buchungen')
                   : Text(
                       entries
                           .map((b) => b.memo.isEmpty
@@ -410,12 +528,49 @@ class _WorkspaceState extends State<Workspace> {
                         style: const TextStyle(color: muted, fontSize: 11))
                   ]),
               onTap: () {
-                bookingDay = d;
-                open(Page.day);
+                if (entries.isEmpty) {
+                  startBooking(d);
+                } else {
+                  overviewDay = d;
+                  open(Page.dayOverview);
+                }
               }),
           const Divider(height: 1)
         ]);
       })
+    ];
+  }
+
+  List<Widget> dayOverviewBody() {
+    final entries =
+        bookings.where((b) => dayOnly(b.date) == overviewDay).toList();
+    return [
+      heading(dateLabel(overviewDay)),
+      panel(metric('Tagessaldo', sum(entries),
+          color: sum(entries) < 0 ? red : green)),
+      heading('Kategorien'),
+      ...finance.categories
+          .where((c) => entries.any((b) => b.categoryId == c.id))
+          .map((c) => panel(Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      Icon(Icons.circle, color: c.color, size: 12),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(c.name)),
+                      Text(money(
+                          sum(entries.where((b) => b.categoryId == c.id))))
+                    ]),
+                    ...entries
+                        .where((b) => b.categoryId == c.id)
+                        .map((b) => bookingRow(b))
+                  ])))
+          .expand((w) => [w, gap(7)]),
+      if (entries.isEmpty) hint('Keine Buchungen für diesen Tag.'),
+      FilledButton.icon(
+          onPressed: () => startBooking(overviewDay),
+          icon: const Icon(Icons.add),
+          label: const Text('Buchung hinzufügen'))
     ];
   }
 
@@ -424,14 +579,60 @@ class _WorkspaceState extends State<Workspace> {
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100, 12, 31));
+  void startBooking(DateTime date, {String? categoryId}) {
+    amount.clear();
+    bookingMemo.clear();
+    income = false;
+    payment = 'Digital';
+    category = categoryId ?? finance.activeCategories.first.id;
+    bookingDay = dayOnly(date);
+    open(Page.day);
+  }
+
+  Widget bookingCategory() => DropdownButtonFormField<String>(
+      key: ValueKey('booking-category-$category'),
+      value: category,
+      decoration: InputDecoration(
+          labelText: 'Kategorie',
+          enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                  color: finance.categoryById(category).color, width: 1.5))),
+      items: finance.activeCategories
+          .map((c) => DropdownMenuItem(
+              value: c.id,
+              child: Text(c.name,
+                  style: TextStyle(color: c.color),
+                  overflow: TextOverflow.ellipsis)))
+          .toList(),
+      isExpanded: true,
+      onChanged: (s) => setState(() => category = s!));
+  Widget bookingNote() => TextField(
+      controller: bookingMemo,
+      decoration: const InputDecoration(
+          labelText: 'Notiz', hintText: 'Notiz hinzufügen'),
+      maxLines: 2,
+      minLines: 1);
+  void openCalculator() {
+    calculator = BookingCalculator(amount.text);
+    open(Page.amountEntry);
+  }
+
   List<Widget> dayBody() => [
-        OutlinedButton.icon(
-            onPressed: () async {
-              final d = await chooseDate(bookingDay);
-              if (d != null && mounted) setState(() => bookingDay = d);
-            },
-            icon: const Icon(Icons.calendar_today),
-            label: Text(dateLabel(bookingDay))),
+        TweenAnimationBuilder<double>(
+            key: ValueKey('date-${dateLabel(bookingDay)}'),
+            tween: Tween(begin: 1, end: 0),
+            duration: const Duration(milliseconds: 850),
+            builder: (ctx, value, child) => OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                    backgroundColor: Color.lerp(bg, blue, value * .28)),
+                onPressed: () async {
+                  final d = await chooseDate(bookingDay);
+                  if (d != null && mounted)
+                    setState(() => bookingDay = dayOnly(d));
+                },
+                icon: const Icon(Icons.calendar_today),
+                label: Text(dateLabel(bookingDay)))),
         gap(),
         SegmentedButton<bool>(segments: const [
           ButtonSegment(value: false, label: Text('Abziehen')),
@@ -440,29 +641,23 @@ class _WorkspaceState extends State<Workspace> {
           income
         }, onSelectionChanged: (v) => setState(() => income = v.first)),
         gap(),
-        DropdownButtonFormField<String>(
-            value: category,
-            decoration: const InputDecoration(labelText: 'Kategorie'),
-            items: finance.activeCategories
-                .map((c) => DropdownMenuItem(
-                    value: c.id,
-                    child: Text(c.name,
-                        style: TextStyle(color: c.color),
-                        overflow: TextOverflow.ellipsis)))
-                .toList(),
-            isExpanded: true,
-            onChanged: (s) => setState(() => category = s!)),
+        bookingCategory(),
         gap(),
-        TextField(
-            controller: amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-                labelText: 'Demo-Betrag in €', hintText: '12,50')),
+        InkWell(
+            key: const ValueKey('open-calculator'),
+            onTap: openCalculator,
+            child: InputDecorator(
+                decoration: const InputDecoration(
+                    labelText: 'Betrag in EUR',
+                    suffixIcon: Icon(Icons.calculate_outlined)),
+                child: Text(
+                    amount.text.isEmpty
+                        ? '0,00 €'
+                        : money(parseCents(amount.text) ?? 0),
+                    style:
+                        TextStyle(color: amount.text.isEmpty ? muted : null)))),
         gap(),
-        TextField(
-            controller: bookingMemo,
-            decoration:
-                const InputDecoration(labelText: 'Notiz (nur Testdaten)')),
+        bookingNote(),
         gap(),
         SegmentedButton<String>(segments: const [
           ButtonSegment(value: 'Bar', label: Text('Bar')),
@@ -475,19 +670,101 @@ class _WorkspaceState extends State<Workspace> {
             onPressed: () {
               final n = parseCents(amount.text);
               if (n == null || n == 0) {
-                notice(
-                    'Bitte positiven Betrag mit maximal 2 Nachkommastellen eingeben.');
+                openCalculator();
                 return;
               }
               setState(() => finance.addBooking(bookingDay, income ? n : -n,
                   category, payment, bookingMemo.text));
+              final savedDay = bookingDay;
               amount.clear();
               bookingMemo.clear();
-              back();
-              notice('Demo-Buchung hinzugefügt.');
+              setState(() {
+                overviewDay = savedDay;
+                if (history.isNotEmpty && history.last == Page.dayOverview) {
+                  page = history.removeLast();
+                } else {
+                  page = Page.dayOverview;
+                }
+              });
+              notice('Buchung hinzugefügt (Demo).');
             },
             child: const Text('Buchung hinzufügen'))
       ];
+  List<Widget> amountEntryBody() => [
+        Row(children: [
+          IconButton(
+              onPressed: back,
+              tooltip: 'Zurück zur Buchung',
+              icon: const Icon(Icons.arrow_back)),
+          const Expanded(
+              child: Text('Taschenrechner',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))
+        ]),
+        CalculatorPad(calculator: calculator, onChanged: () => setState(() {})),
+        gap(),
+        bookingCategory(),
+        gap(),
+        InputDecorator(
+            decoration: const InputDecoration(labelText: 'Betrag in EUR'),
+            child: Text(
+                calculator.entry.isEmpty ? '0,00 €' : '${calculator.entry} €',
+                style:
+                    TextStyle(color: calculator.entry.isEmpty ? muted : null))),
+        gap(),
+        bookingNote(),
+        gap(),
+        FilledButton(
+            onPressed: () {
+              final n = calculator.review();
+              if (n == null) {
+                setState(() {});
+                return;
+              }
+              amount.text = centsInput(n);
+              back();
+            },
+            child: const Text('Buchung prüfen'))
+      ];
+  Future<void> editBudget(FinanceCategory c) async {
+    final result = await showDialog<BudgetDraft>(
+        context: context, builder: (ctx) => BudgetEditor(category: c));
+    if (!mounted || result == null) return;
+    setState(() {
+      c.referenceCents = result.cents;
+      c.useAverage = result.average;
+      c.averageMonths = result.months;
+    });
+  }
+
+  Widget budgetRow(FinanceCategory c) {
+    final now = dayOnly(DateTime.now());
+    final ref = categoryReference(
+        finance, c, balancePeriod(now, now, rolling: false, days: 30), now,
+        rolling: false, days: 30);
+    return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(Icons.circle, color: c.color, size: 12),
+        title: Text(c.name),
+        subtitle: Text(c.useAverage
+            ? 'Durchschnitt · ${ref.coveredMonths}/${c.averageMonths} Monate'
+            : 'Manuell · Monatswert'),
+        trailing: Text(ref.cents == null ? '—' : money(ref.cents!),
+            style: const TextStyle(color: blue)),
+        onTap: () => editBudget(c));
+  }
+
+  Future<void> editPeriod() async {
+    final result = await showDialog<PeriodDraft>(
+        context: context,
+        builder: (ctx) => PeriodEditor(
+            rolling: finance.rollingBalance, days: finance.balanceDays));
+    if (!mounted || result == null) return;
+    setState(() {
+      finance.rollingBalance = result.rolling;
+      finance.balanceDays = result.days;
+    });
+  }
+
   List<Widget> annualBody() {
     final list = bookings.where((b) => b.date.year == month.year);
     return [
@@ -610,12 +887,8 @@ class _WorkspaceState extends State<Workspace> {
             'Sparrate', planSum('Sparsumme', false), planSum('Sparsumme', true))
       ])),
       heading('Buchungskategorien'),
-      hint(
-          'Gemeinsame Kategorien aus der Bilanz. Referenzwerte folgen im Budget-Patch.'),
-      ...finance.activeCategories.map((c) => ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.circle, size: 12, color: c.color),
-          title: Text(c.name))),
+      hint('Gemeinsame Referenzwerte aus der Bilanz · antippen zum Bearbeiten'),
+      ...finance.activeCategories.map(budgetRow),
       heading('IST / SOLL · Kategorien'),
       Row(children: [
         const Expanded(
@@ -1068,7 +1341,7 @@ class _WorkspaceState extends State<Workspace> {
             onChanged: (v) => setState(() => assistantMode = v!)),
         gap(),
         hint('Die Auswahl aktiviert keine Automatisierung.'),
-        heading('Version 0.2.1'),
+        heading('Version 0.2.2'),
         hint(
             'Interface-Prototyp. Alles nur im Arbeitsspeicher; beim Neustart werden Änderungen verworfen.')
       ];
@@ -1119,9 +1392,23 @@ class _WorkspaceState extends State<Workspace> {
               onPressed: () => editCategory(),
               icon: const Icon(Icons.add),
               label: const Text('Kategorie hinzufügen')),
-          heading('Geplant'),
-          hint(
-              'Zeitraum, Grenzwerte und Bankimport folgen in späteren Patches. Keine Bankverbindung aktiv.'),
+          heading('Zeitraum und Referenzen'),
+          panel(ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Ausgabenzeitraum'),
+              subtitle: Text(finance.rollingBalance
+                  ? 'Letzte ${finance.balanceDays} Tage'
+                  : 'Kalendermonat'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: editPeriod)),
+          ...finance.activeCategories.map(budgetRow),
+          heading('Bankimport (geplant)'),
+          const ListTile(
+              enabled: false,
+              leading: Icon(Icons.account_balance_outlined),
+              title: Text('Bankdaten automatisch erfassen'),
+              subtitle:
+                  Text('Noch keine Bankverbindung oder KI-Anbindung aktiv.')),
         ],
         if (settingsModule == Page.annual) ...[
           heading('Geplant'),
@@ -1135,12 +1422,9 @@ class _WorkspaceState extends State<Workspace> {
         ],
         if (settingsModule == Page.plan) ...[
           heading('Buchungskategorien'),
-          ...finance.activeCategories.map((c) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.circle, color: c.color, size: 12),
-              title: Text(c.name))),
+          ...finance.activeCategories.map(budgetRow),
           hint(
-              'Grenzwerte, historische Durchschnitte und neue Diagramme folgen separat.'),
+              'Referenzwerte gelten gemeinsam mit der Bilanz. Weitere Diagramme folgen separat.'),
         ],
         gap(),
         OutlinedButton.icon(

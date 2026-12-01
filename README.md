@@ -1,8 +1,8 @@
-# 8+1 – Version 0.2.1 | Individualisierbarer Interface-Prototyp
+# 8+1 – Version 0.2.2 | Bilanz und Buchungsinterface
 
 Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 400 logische Pixel breit, zentriert auf schwarzen Außenflächen; auf schmalen Geräten passt sich die Breite an. Die Höhe ist flexibel, Inhalte scrollen vertikal.
 
-**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Für 0.2.1 stehen Kompilierung und Testlauf noch aus. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
+**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Version 0.2.1 wurde vom Nutzer erfolgreich ausprobiert. Für 0.2.2 stehen Kompilierung und Testlauf noch aus. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
 
 ## Einrichtung auf Windows (einmalig)
 
@@ -14,6 +14,15 @@ Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 40
 6. `02_Windows_starten.bat` doppelklicken. Es öffnet sich die native Windows-Anwendung. Das Fenster lässt sich mit Windows-Taste + Pfeil rechts anheften. Einstieg: `lib/main.dart`; die zentrale UI liegt in `lib/src/workspace.dart`.
 7. `03_Android_APK_bauen.bat` erzeugt bei erfolgreichem Build `build\app\outputs\flutter-apk\app-release.apk`. Für einen ersten privaten Test kann die von Flutter erzeugte APK verwendet werden; für spätere dauerhafte Updates ist ein eigener stabiler Signaturschlüssel erforderlich. Die APK auf das Handy übertragen, über den Dateimanager öffnen und gegebenenfalls die Installation aus dieser Quelle erlauben. Keine Sicherheitswarnungen ungeprüft ignorieren. Alternativ nach Aktivierung von USB-Debugging `flutter devices` und `flutter run -d <Geräte-ID>` verwenden.
 
+## Neuerungen in Version 0.2.2
+
+- Bilanz: antippbare Kategorien mit Buchungsdetails, farbigen Referenzwerten, grüner/roter Budgetanzeige und prozentualer Überschreitung.
+- Wahl zwischen Kalendermonat (Standard) und den letzten X Kalendertagen bis heute. Referenzen aus manuellen Monatswerten oder historischen vollständigen Monaten, in EK/AG und Bilanz bearbeitbar. Rollierende Referenz = Monatswert × Tage / 30; auf Cent gerundet. 0 oder fehlende Historie = keine positive Referenz.
+- Gemeinsame Tagesübersicht für Bilanz und Jahresbilanz; bei leeren Tagen direkt zur Eingabe. Neue Buchungen landen anschließend in der Tagesübersicht.
+- Betragsfokus mit Taschenrechner und separater Buchungsprüfung, farbiger Kategorie, leeren Eingabehinweisen und kurz hervorgehobenem Datum. Vier Grundrechenarten, Cent-Rundung, Eingabeprüfung, keine Buchung bis zur finalen Bestätigung.
+- Die Demo-Historie aus 0.2.1 bleibt erhalten. Weitere fünf Tests vorgesehen (insgesamt zwölf). Keine neuen Paketabhängigkeiten.
+- Bankanbindung bleibt ausdrücklich ein deaktivierter Platzhalter. CSV, Asset-Ausbau, EK/AG-Visualisierung, Speicherung und Verschlüsselung folgen später.
+
 ## Neuerungen in Version 0.2.1
 
 - Vier farblich unterscheidbare Finanz-Moduleinstellungen mit anpassbarem Titel und Untertitel.
@@ -22,7 +31,7 @@ Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 40
 - Gemeinsamer Finanzzustand im Arbeitsspeicher, EUR als feste Basiswährung; sechs Asset-Definitionen als vorbereiteter Katalog.
 - `lib/main.dart` enthält den Start und die Bibliotheksteile; `lib/src/` enthält Kernfunktionen, Modelle, Demo-Daten, App, Workspace und Einstellungswidgets. Der Workspace ist noch nicht pro Bildschirm aufgeteilt.
 - Neue Modell- und Widgettests, insgesamt sieben Tests vorgesehen.
-- Folgepatches: Buchungsinterface/Referenzen, CSV, Asset-Verwaltung und EK/AG. Keine Verschlüsselung, echte Persistenz oder externe Anbindung.
+- Folgepatches: CSV, Asset-Verwaltung und EK/AG. Keine Verschlüsselung, echte Persistenz oder externe Anbindung.
 
 ## Was im bisherigen Prototyp vorhanden ist
 
