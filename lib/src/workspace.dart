@@ -51,7 +51,6 @@ class _WorkspaceState extends State<Workspace> {
   ];
   int nextId = 1;
   int noteFilter = 1;
-  String asset = 'btc';
   String sync = 'Upload';
   String assistantType = 'Job';
   String assistantMode = 'Mit Freigabe';
@@ -96,6 +95,7 @@ class _WorkspaceState extends State<Workspace> {
     super.initState();
     final now = dayOnly(DateTime.now());
     seedDemoBookings(finance, now);
+    seedDemoAssets(finance.portfolio, now);
     memos.addAll([
       Memo(nextId++, 'Finanznotizen nachtragen', now),
       Memo(nextId++, 'Lebenslauf überprüfen', shiftDay(now, 2)),
@@ -1224,58 +1224,10 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   List<Widget> cryptoBody() => [
-    DropdownButtonFormField<String>(
-      initialValue: asset,
-      decoration: const InputDecoration(labelText: 'Asset'),
-      items: finance.assets
-          .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
-          .toList(),
-      onChanged: (v) => setState(() => asset = v!),
-    ),
-    gap(),
-    panel(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          hint(
-            'Bestand · ${finance.assets.firstWhere((a) => a.id == asset).name}',
-          ),
-          const Text(
-            '—',
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-          ),
-          hint('Noch keine Kurs-API oder echte Bestandsdaten'),
-        ],
-      ),
-    ),
-    gap(),
-    panel(
-      const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Transaktionshistorie',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Datum · Typ · Menge · EUR-Wert · Gebühren · Beleg',
-            style: TextStyle(color: muted),
-          ),
-        ],
-      ),
-    ),
-    gap(),
-    const OutlinedButton(
-      onPressed: null,
-      child: Text('Kauf / Verkauf erfassen'),
-    ),
-    const OutlinedButton(
-      onPressed: null,
-      child: Text('CSV für Steuer-Tools exportieren'),
-    ),
-    hint(
-      'Platzhalter: Transaktionsmodell, Steuerlogik und CSV-Formate folgen.',
+    AssetDashboard(
+      portfolio: finance.portfolio,
+      onSettings: openSettings,
+      onExport: saveCsv,
     ),
   ];
   Widget planRow(String name, int a, int t, {bool bold = false}) => Padding(
@@ -1975,7 +1927,7 @@ class _WorkspaceState extends State<Workspace> {
     ),
     gap(),
     hint('Die Auswahl aktiviert keine Automatisierung.'),
-    heading('Version 0.2.3 · Build 5'),
+    heading('Version 0.2.4 · Build 6'),
     hint(
       'Interface-Prototyp. Alles nur im Arbeitsspeicher; beim Neustart werden Änderungen verworfen.',
     ),
@@ -2060,10 +2012,7 @@ class _WorkspaceState extends State<Workspace> {
     ],
     if (settingsModule == Page.annual) ...[...csvActions()],
     if (settingsModule == Page.crypto) ...[
-      heading('Geplant'),
-      hint(
-        'Erweiterter Asset-Katalog, eigene Assets, Sichtbarkeit und Kurse folgen separat.',
-      ),
+      AssetSettings(portfolio: finance.portfolio),
     ],
     if (settingsModule == Page.plan) ...[
       heading('Buchungskategorien'),

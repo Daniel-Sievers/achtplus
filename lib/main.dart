@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 part 'src/core.dart';
+part 'src/asset_logic.dart';
+part 'src/asset_catalog.dart';
+part 'src/asset_widgets.dart';
 part 'src/finance_logic.dart';
 part 'src/csv_logic.dart';
 part 'src/csv_widgets.dart';

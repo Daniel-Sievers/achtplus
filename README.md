@@ -1,8 +1,8 @@
-# 8+1 – Version 0.2.3+5 | Wartungspatch 0.2.3.1
+# 8+1 – Version 0.2.4+6 | Universelle Asset-Verwaltung
 
 Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 400 logische Pixel breit, zentriert auf schwarzen Außenflächen; auf schmalen Geräten passt sich die Breite an. Die Höhe ist flexibel, Inhalte scrollen vertikal.
 
-**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Version 0.2.1 wurde vom Nutzer erfolgreich ausprobiert. Für 0.2.3 wurden 19 Tests auf dem Windows-Laptop erfolgreich ausgeführt; der native Windows-Start war durch fehlende Symlink-Unterstützung blockiert. Der Wartungspatch 0.2.3.1 ist noch nicht kompiliert oder getestet. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
+**Wichtig:** Quellcode, keine fertige APK oder EXE. Version 0.1.1 wurde auf dem Windows-Laptop gebaut, vier Tests bestanden und die APK wurde auf dem Samsung A40 installiert. Version 0.2.1 wurde vom Nutzer erfolgreich ausprobiert. Für 0.2.3 wurden 19 Tests und ein Android-Release-Build erfolgreich ausgeführt. Für 0.2.3.1 wurden eine beanstandungsfreie Analyse, 22 bestandene Tests und der Windows-Start bestätigt (Commit 67eef5b). Version 0.2.4 ist statisch geprüft, noch nicht kompiliert oder mit Flutter getestet. Bitte keine echten Finanzdaten, Passwörter oder Dokumente eingeben. Diese Version speichert nichts dauerhaft und hat noch keine Verschlüsselung. Demodaten und alle Änderungen werden beim Neustart zurückgesetzt.
 
 ## Einrichtung auf Windows (einmalig)
 
@@ -13,6 +13,14 @@ Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 40
 5. `01_Projekt_vorbereiten.bat` doppelklicken. Erzeugt die nativen Projektdateien, lädt SDK-Abhängigkeiten, formatiert den Code und ruft Analyse und Tests auf. Bei einem Fehler nicht blind fortfahren; Fehlermeldung prüfen. Flutter SDK, Android SDK und Build-Abhängigkeiten benötigen bei der Einrichtung Internet. Die fertige Demo-App selbst benötigt kein Internet.
 6. `02_Windows_starten.bat` doppelklicken. Es öffnet sich die native Windows-Anwendung. Das Fenster lässt sich mit Windows-Taste + Pfeil rechts anheften. Einstieg: `lib/main.dart`; die zentrale UI liegt in `lib/src/workspace.dart`.
 7. `03_Android_APK_bauen.bat` erzeugt bei erfolgreichem Build `build\app\outputs\flutter-apk\app-release.apk`. Für einen ersten privaten Test kann die von Flutter erzeugte APK verwendet werden; für spätere dauerhafte Updates ist ein eigener stabiler Signaturschlüssel erforderlich. Die APK auf das Handy übertragen, über den Dateimanager öffnen und gegebenenfalls die Installation aus dieser Quelle erlauben. Keine Sicherheitswarnungen ungeprüft ignorieren. Alternativ nach Aktivierung von USB-Debugging `flutter devices` und `flutter run -d <Geräte-ID>` verwenden.
+
+## Neuerungen in Version 0.2.4
+
+- 203 durchsuchbare Vorlagen in 16 Anlageklassen, eigene Assets, separate Sichtbarkeit und Einbeziehung, Archivierung.
+- Kauf/Verkauf mit exakten Mengen (0–18 Nachkommastellen), Beträgen, Gebühren, Belegreferenz und manuellen Kursen. FIFO-Auswertung als Demo, keine Steuerberechnung.
+- 7 fiktive Positionen, 13 Transaktionen, darunter eine unbewertete und eine archivierte Position.
+- Separater allgemeiner Asset-CSV-Export, keine automatische Buchung in der Bilanz. Weiterhin EUR, keine Kurs-API.
+- Details: [Patch-Dokumentation](docs/PATCH_0.2.4.md).
 
 ## Wartungspatch 0.2.3.1
 
@@ -55,7 +63,7 @@ Native Flutter-Oberfläche für Windows und Android. Kein Webprojekt. Maximal 40
 - Bilanz: Demo-Buchungen hinzufügen, Kategorien, Bar/Digital, Datumswahl, Monatsdetails mit kumuliertem Monatssaldo (kein Anfangsbestand).
 - Jahresbilanz: berechnet Monats- und Jahresbewegungen aus den gleichen Demo-Buchungen.
 - EK/AG: separater IST-/SOLL-Finanzplan, aufklappbare Gruppen, Ausgabenstruktur als Balken. Werte sind fiktive Planwerte, noch nicht editierbar oder mit Buchungen gekoppelt.
-- K-Bilanz: Asset-Auswahl und Platzhalter für Transaktionen, Kursdaten und CSV-Export.
+- K-Bilanz: Asset-Verwaltung, manuelle Bewertung, Kauf/Verkauf, FIFO-Demo und CSV-Export (seit 0.2.4).
 - Jahresnotizen und 7T-Notizen: gemeinsame Notizen, mehrere pro Tag, verschieben, bearbeiten, löschen, abhaken. Heute/letzte und nächste sieben Tage; offene alte Notizen bleiben sichtbar. Datumsfilter werden beim nächsten Rendern berechnet, kein Hintergrunddienst.
 - Routinen: Beispielaufgaben abhaken; wiederkehrende Berechnung folgt.
 - Dokumente: Navigationskonzept mit Schnellzugriff und Ordnern, keine Dateioperationen.

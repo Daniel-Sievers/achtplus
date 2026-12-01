@@ -79,18 +79,6 @@ class ModulePreferences {
   ModulePreferences(this.title, this.subtitle, this.accent);
 }
 
-class AssetDefinition {
-  final String id, name, group, unit;
-  final int decimals;
-  const AssetDefinition(
-    this.id,
-    this.name,
-    this.group,
-    this.unit,
-    this.decimals,
-  );
-}
-
 /// Shared in-memory data. No persistence or network in this alpha.
 class FinanceState {
   final bookings = <Booking>[];
@@ -111,14 +99,7 @@ class FinanceState {
     Page.crypto: ModulePreferences('K-Bilanz', 'Investitionen', gold),
     Page.plan: ModulePreferences('EK / AG', 'IST / SOLL', violet),
   };
-  final assets = const <AssetDefinition>[
-    AssetDefinition('btc', 'Bitcoin', 'Kryptowährungen', 'BTC', 8),
-    AssetDefinition('ltc', 'Litecoin', 'Kryptowährungen', 'LTC', 8),
-    AssetDefinition('eth', 'Ethereum', 'Kryptowährungen', 'ETH', 18),
-    AssetDefinition('fund', 'ETF / Aktien', 'Wertpapiere', 'Stück', 6),
-    AssetDefinition('gold', 'Gold', 'Edelmetalle', 'Gramm', 3),
-    AssetDefinition('silver', 'Silber', 'Edelmetalle', 'Gramm', 3),
-  ];
+  final portfolio = AssetPortfolio();
   int _nextBooking = 1, _nextCategory = 1;
   Iterable<FinanceCategory> get activeCategories =>
       categories.where((c) => !c.archived);
